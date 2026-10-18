@@ -22,8 +22,9 @@
   };
 
   var NAV = [
-    { label: 'Home', href: 'index.html' },
-    { label: 'Features', href: 'index.html#features' },
+    { label: 'Home', href: '/' },
+    { label: 'Features', href: '/#features' },
+    { label: 'Guides', href: 'guides.html' },
     { label: 'About', href: 'about.html' },
     { label: 'Support', href: 'support.html' }
   ];
@@ -32,9 +33,10 @@
     {
       title: 'Explore',
       links: [
-        { label: 'Home', href: 'index.html' },
-        { label: 'Features', href: 'index.html#features' },
-        { label: 'FAQ', href: 'index.html#faq' },
+        { label: 'Home', href: '/' },
+        { label: 'Features', href: '/#features' },
+        { label: 'FAQ', href: '/#faq' },
+        { label: 'Guides', href: 'guides.html' },
         { label: 'About us', href: 'about.html' }
       ]
     },
@@ -57,6 +59,7 @@
 
   function isActive(href) {
     if (href.indexOf('#') !== -1) return false;
+    if (href === '/') return page === 'index.html';
     return href.toLowerCase() === page;
   }
 
@@ -78,7 +81,7 @@
       '<a class="skip-link" href="#main">Skip to content</a>' +
       '<nav class="navbar navbar-expand-lg fixed-top" aria-label="Main navigation">' +
         '<div class="container">' +
-          '<a class="navbar-brand d-flex align-items-center gap-2" href="index.html">' +
+          '<a class="navbar-brand d-flex align-items-center gap-2" href="/">' +
             '<img src="assets/img/logo-96.png" width="42" height="42" alt="PaisaSaathi AI logo" class="site-logo">' +
             '<span>PaisaSaathi <small>AI</small></span>' +
           '</a>' +
@@ -107,7 +110,7 @@
         '<div class="container">' +
           '<div class="row gy-4">' +
             '<div class="col-lg-5">' +
-              '<a class="navbar-brand d-inline-flex align-items-center gap-2 text-white" href="index.html">' +
+              '<a class="navbar-brand d-inline-flex align-items-center gap-2 text-white" href="/">' +
                 '<img src="assets/img/logo-96.png" width="42" height="42" alt="PaisaSaathi AI logo" class="site-logo site-logo-footer">' +
                 '<span>PaisaSaathi <small>AI</small></span></a>' +
               '<p class="footer-copy mt-3">A friendly place to learn budgeting and personal-finance basics in simple Hinglish. ' +
@@ -144,9 +147,19 @@
 
   /* Shared email: <a data-site-email></a> */
   document.querySelectorAll('[data-site-email]').forEach(function (el) {
-    el.setAttribute('href', 'mailto:' + SITE.email);
+    var subj = el.getAttribute('data-subject');
+    el.setAttribute('href', 'mailto:' + SITE.email + (subj ? '?subject=' + encodeURIComponent(subj) : ''));
     if (!el.textContent.trim()) el.textContent = SITE.email;
   });
+
+  /* Local preview (file://): "/" would point to the computer's root folder, so use index.html there.
+     On the live website "/" stays as is (it is the canonical homepage URL). */
+  if (location.protocol === 'file:') {
+    document.querySelectorAll('a[href="/"], a[href^="/#"]').forEach(function (a) {
+      var h = a.getAttribute('href');
+      a.setAttribute('href', 'index.html' + (h.length > 1 ? h.slice(1) : ''));
+    });
+  }
 
   window.PaisaSaathiSite = SITE;
 })();

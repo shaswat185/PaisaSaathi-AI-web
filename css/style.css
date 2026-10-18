@@ -170,3 +170,11 @@ main{display:block}
 .hero-section .btn.disabled{pointer-events:none}
 @media(max-width:991px){.page-hero{padding-top:120px}}
 .mini-logo-img{border-radius:12px;flex-shrink:0}
+
+/* Guides */
+.guide-list a.info-card{display:block;text-decoration:none;color:inherit;transition:border-color .15s,box-shadow .15s}
+.guide-list a.info-card:hover{border-color:#bfd2c3;box-shadow:0 10px 30px #1b3a2a12}
+.legal-content .table{font-size:.95rem}
+.legal-content .table th{color:var(--forest);white-space:nowrap}
+.legal-content h3{font-size:1.05rem;margin-top:22px}
+.info-box a,.notice-box a{color:inherit;text-decoration:underline}
