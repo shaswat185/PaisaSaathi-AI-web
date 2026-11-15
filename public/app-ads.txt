@@ -1,0 +1,4 @@
+# app-ads.txt for PaisaSaathi AI  (served at https://www.paisasaathi.co.in/app-ads.txt)
+# Paste your exact AdMob line below (AdMob > Apps > View app-ads.txt), e.g.:
+# google.com, pub-XXXXXXXXXXXXXXXX, DIRECT, f08c47fec0942fa0
+# Also make sure the same website URL is set as the developer website on the Play Store listing.

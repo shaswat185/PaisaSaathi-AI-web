@@ -1,0 +1,16 @@
+{
+  "name": "paisasaathi-ai-web",
+  "version": "2.0.0",
+  "private": true,
+  "description": "PaisaSaathi AI marketing website (static)",
+  "scripts": {
+    "sync": "node scripts/sync-layout.mjs",
+    "sync:check": "node scripts/sync-layout.mjs --check",
+    "test": "node --test tests/site.test.mjs",
+    "serve": "npx --yes serve public -l 3000",
+    "verify": "npm run sync:check && npm test"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

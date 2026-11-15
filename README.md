@@ -1,38 +1,56 @@
 # PaisaSaathi AI — Website
 
-Static website (HTML + Bootstrap + thoda JS). Kisi bhi static host par chalega (Firebase Hosting, Netlify, Cloudflare Pages, GitHub Pages, cPanel).
+Static marketing/legal website for the **PaisaSaathi AI** Android app
+([Google Play](https://play.google.com/store/apps/details?id=com.paisesaathi.ai)).
+Plain HTML + CSS + ~1 KB of vanilla JS, hosted on Vercel at `https://www.paisasaathi.co.in`.
 
-## Structure
+## Folder structure
 
 ```
-index.html  about.html  support.html
-privacy.html  terms.html  disclaimer.html  account-deletion.html
-404.html  app-ads.txt  robots.txt  sitemap.xml
-css/style.css          <- ek hi stylesheet
-js/layout.js           <- HEADER + NAV + FOOTER (sirf yahin) + site settings
-js/main.js             <- chhota page behaviour
-assets/img/            <- logo, favicon, og-image (optimized)
+public/                    <- everything that gets deployed (Vercel outputDirectory)
+  index.html  about.html  support.html  guides.html
+  privacy.html  terms.html  disclaimer.html  account-deletion.html  404.html
+  budget-kaise-banaye.html  50-30-20-rule-hindi.html  emergency-fund-kya-hota-hai.html
+  paise-kaise-bachaye.html  sip-kya-hai.html  expense-tracker-app-hindi.html     <- SEO guides
+  css/style.css            <- single stylesheet (Bootstrap grid/utilities come from CDN)
+  js/main.js               <- menu, FAQ accordion, sticky download bar
+  assets/img/              <- logos (webp for pages, png for schema/manifest), og-image
+  robots.txt  sitemap.xml  manifest.webmanifest  app-ads.txt
+  .well-known/security.txt
+  googled…html             <- Google Search Console verification (keep)
+scripts/sync-layout.mjs    <- header / footer / shared <head> (single source of truth)
+tests/site.test.mjs        <- SEO, DPDP, links, performance, hosting checks
+vercel.json                <- outputDirectory, redirects, security + cache headers
 ```
 
-## Header / Nav / Footer kaise badlein
-Sab `js/layout.js` me hai. `NAV` aur `FOOTER_COLS` arrays edit karo — saare pages me change aa jayega.
-Har page me sirf `<div id="site-header"></div>` aur `<div id="site-footer"></div>` hai.
+## Day-to-day
 
-## Publish se pehle ZARURI (placeholders)
-1. **Domain**: robots.txt, sitemap.xml aur har page ka canonical `https://www.paisasaathi.co.in` par set hai. Domain badlo to in sab me badal dena.
-2. **app-ads.txt**: ABHI SIRF COMMENTS HAIN, koi asli line nahi. AdMob console se apni exact line (publisher ID `pub-...`) paste karo.
-3. **Play Store link**: jab app live ho jaye to `js/layout.js` me `playUrl` bharo. Tab tak "Coming soon on Google Play" dikhta hai. Launch par ye bhi karo: homepage JSON-LD (`MobileApplication`) me `installUrl` aur `offers` add karo, FAQ "Where can I download PaisaSaathi AI?" (HTML + JSON-LD) update karo, homepage ka "app is in testing" text hatao.
-4. **Privacy policy** app ki asli practice se match honi chahiye (Firebase, OpenRouter, AdMob). Play Console ke Data safety form me bhi wahi batao.
-5. Account deletion email (`shaswat185dubey@gmail.com`) monitor karte raho aur actual deletion process ready rakho.
+```bash
+npm run serve        # preview at http://localhost:3000
+npm run sync         # after editing NAV / FOOTER / shared head in scripts/sync-layout.mjs
+npm run verify       # sync check + all tests (run before every deploy)
+```
 
-## AdMob checklist
-- Website ek public HTTPS domain par ho; wahi domain Play Store listing ke "Website" field me ho.
-- `https://www.paisasaathi.co.in/app-ads.txt` root par khule.
-- Privacy Policy URL Play Console me daalo.
-- AdMob approval sirf website se nahi milta — app me policy-compliant content, UMP consent (EU/UK) aur test ads sahi chalna chahiye.
+* Header, nav, footer and shared `<head>` tags are written as **real HTML** into every page by
+  `scripts/sync-layout.mjs` (so Google sees them without running JS). Never edit the blocks between
+  `<!--SITE-HEADER-->`, `<!--SITE-FOOTER-->`, `<!--HEAD-COMMON-->` and `<!--SCRIPTS-->` by hand — edit the script and run `npm run sync`.
+* Play Store URL lives in `SITE.playUrl` in `scripts/sync-layout.mjs` (and in the homepage JSON-LD).
+* **New guide:** copy `paise-kaise-bachaye.html`, change content + JSON-LD + canonical, add a card in
+  `guides.html`, a row in `sitemap.xml` and (optionally) the footer list, then `npm run verify`.
 
-## SEO notes
-- `vercel.json`: `/index.html` ko `/` par 301 redirect karta hai (duplicate homepage se bachne ke liye). Dusre host par same rule apne tarike se lagao.
-- Naya guide page: `budget-kaise-banaye.html` ko copy karke content badlo, phir `sitemap.xml` me URL aur `guides.html` me card add karo. Har page me canonical, title, description aur JSON-LD unique rakho.
-- Guides root par rakhe gaye hain taaki `js/layout.js` ke relative paths (css, js, images) na tootein.
-- Search Console me domain verify karke sitemap submit karo; Bing Webmaster Tools me bhi.
+## Things only you can finish (before / right after deploy)
+
+1. **app-ads.txt** — paste your real AdMob line (publisher ID) into `public/app-ads.txt`.
+2. **Play Console** — set Website = `https://www.paisasaathi.co.in`, Privacy Policy = `/privacy.html`,
+   Account deletion URL = `/account-deletion.html`, and make the **Data safety** form match `privacy.html`
+   (account info, user-entered finance data, AI chat text, device/crash data, advertising ID; voice/notification permissions if used).
+3. **DPDP** — the policy promises: grievances acknowledged in 3 working days / resolved in 30 days, deletion within 30 days.
+   Change the numbers in `privacy.html` + `account-deletion.html` if you cannot keep them, and have a lawyer review the policy.
+4. **Search Console / Bing Webmaster** — submit `https://www.paisasaathi.co.in/sitemap.xml`; request indexing for the 3 new guides.
+5. **Domain** — make `www` the primary domain in Vercel; the apex domain redirects to it via `vercel.json`.
+6. Optional: add the official Google Play badge image from the Play brand-guidelines page if you want it instead of the built-in button.
+
+## Performance notes
+* No Bootstrap JS (replaced by `js/main.js`), scripts are `defer`, fonts load non-blocking, images are webp with width/height.
+* Bootstrap CSS is still loaded from jsDelivr. For the last bit of speed, download it into `public/css/` and self-host
+  (this workspace had no network access to do that).
