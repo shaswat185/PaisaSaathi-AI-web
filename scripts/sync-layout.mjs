@@ -11,6 +11,8 @@
  * Pages only need these four marker pairs (the script fills them):
  *   <!--HEAD-COMMON--><!--/HEAD-COMMON-->   <!--SITE-HEADER--><!--/SITE-HEADER-->
  *   <!--SITE-FOOTER--><!--/SITE-FOOTER-->   <!--SCRIPTS--><!--/SCRIPTS-->
+ * Guides also use <!--UPDATED--><!--/UPDATED--> (right after the h1) and
+ * <!--RELATED-GUIDES--><!--/RELATED-GUIDES--> (end of the article).
  * plus an auto BreadcrumbList for inner pages that do not define their own.
  */
 import fs from 'node:fs';
@@ -35,17 +37,21 @@ const NAV = [
   { label: 'Support', href: '/support.html' },
 ];
 
+// Single source of truth for the Hinglish guides (footer + "Aur padhein" internal links).
+export const GUIDES = [
+  ['budget-kaise-banaye.html', 'Budget kaise banaye'],
+  ['50-30-20-rule-hindi.html', '50/30/20 rule'],
+  ['emergency-fund-kya-hota-hai.html', 'Emergency fund kya hota hai'],
+  ['paise-kaise-bachaye.html', 'Paise kaise bachaye'],
+  ['sip-kya-hai.html', 'SIP kya hai'],
+  ['expense-tracker-app-hindi.html', 'Expense tracker kaise use kare'],
+];
+
 const FOOTER_COLS = [
   { title: 'Explore', links: [
     ['Home', '/'], ['Features', '/#features'], ['FAQ', '/#faq'], ['Guides', '/guides.html'], ['About us', '/about.html'],
   ] },
-  { title: 'Guides', links: [
-    ['Budget kaise banaye', '/budget-kaise-banaye.html'],
-    ['50/30/20 rule', '/50-30-20-rule-hindi.html'],
-    ['Emergency fund', '/emergency-fund-kya-hota-hai.html'],
-    ['Paise kaise bachaye', '/paise-kaise-bachaye.html'],
-    ['SIP kya hai', '/sip-kya-hai.html'],
-  ] },
+  { title: 'Guides', links: GUIDES.map(([f, label]) => [label, `/${f}`]) },
   { title: 'Legal', links: [
     ['Privacy Policy', '/privacy.html'], ['Terms of Use', '/terms.html'], ['Disclaimer', '/disclaimer.html'],
     ['Account Deletion', '/account-deletion.html'], ['Grievance Officer', '/privacy.html#grievance'],
@@ -145,6 +151,21 @@ const breadcrumbLD = (file) => {
   return `<!--BREADCRUMB--><script type="application/ld+json">${JSON.stringify(ld)}</script><!--/BREADCRUMB-->`;
 };
 
+// Every guide links to all the others: helps Google discover and rank them.
+const relatedGuidesHTML = (file) => `<!--RELATED-GUIDES-->
+      <h2>Aur padhein</h2>
+      <ul class="related-guides">${GUIDES.filter(([f]) => f !== file).map(([f, label]) => `<li><a href="/${f}">${esc(label)}</a></li>`).join('')}</ul>
+      <!--/RELATED-GUIDES-->`;
+
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+// Visible freshness date, always equal to the page's JSON-LD dateModified.
+const updatedHTML = (html) => {
+  const mod = html.match(/"dateModified":\s*"(\d{4})-(\d{2})-(\d{2})"/);
+  if (!mod) return '<!--UPDATED--><!--/UPDATED-->';
+  const [, y, m, d] = mod;
+  return `<!--UPDATED--><p class="guide-updated">Last updated: <time datetime="${y}-${m}-${d}">${Number(d)} ${MONTHS[Number(m) - 1]} ${y}</time></p><!--/UPDATED-->`;
+};
+
 const swap = (html, tag, block) => html.replace(new RegExp(`<!--${tag}-->[\\s\\S]*?<!--/${tag}-->`), () => block);
 
 export function render(file, html) {
@@ -153,6 +174,8 @@ export function render(file, html) {
   out = swap(out, 'SITE-HEADER', headerHTML(file));
   out = swap(out, 'SITE-FOOTER', footerHTML());
   out = swap(out, 'SCRIPTS', scriptsHTML());
+  out = swap(out, 'RELATED-GUIDES', relatedGuidesHTML(file));
+  out = swap(out, 'UPDATED', updatedHTML(out));
   out = out.replace(/[ \t]*<!--BREADCRUMB-->[\s\S]*?<!--\/BREADCRUMB-->\n?/, '').replace(/^[ \t]+<\/head>/m, '</head>');
   if (CRUMBS[file] && !/"BreadcrumbList"/.test(out)) {
     out = out.replace('</head>', `  ${breadcrumbLD(file)}\n</head>`);

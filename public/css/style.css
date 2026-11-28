@@ -1113,3 +1113,6 @@ h3,
     padding: 0;
   }
 }
+
+/* Guides: visible last-updated date */
+.guide-updated{color:#5b6b63;font-size:.9rem;margin:-.25rem 0 1rem}

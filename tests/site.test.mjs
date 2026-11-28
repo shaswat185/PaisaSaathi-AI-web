@@ -141,3 +141,36 @@ test('new SEO guides exist and are linked from guides.html', () => {
     assert.ok(read(f).includes(PLAY), `${f} has Play CTA`);
   }
 });
+
+const GUIDES = [
+  'budget-kaise-banaye.html', '50-30-20-rule-hindi.html', 'emergency-fund-kya-hota-hai.html',
+  'paise-kaise-bachaye.html', 'sip-kya-hai.html', 'expense-tracker-app-hindi.html',
+];
+const mainOf = (h) => h.split('<main')[1]?.split('</main>')[0] ?? '';
+
+test('SEO: every guide links to every other guide in its main content (internal linking)', () => {
+  for (const f of GUIDES) {
+    const main = mainOf(read(f));
+    for (const other of GUIDES.filter((g) => g !== f)) {
+      assert.ok(main.includes(`href="/${other}"`), `${f} should link to ${other}`);
+    }
+  }
+});
+
+test('SEO: every guide shows a visible "last updated" date matching JSON-LD dateModified', () => {
+  for (const f of GUIDES) {
+    const h = read(f);
+    const mod = h.match(/"dateModified":\s*"([^"]+)"/)?.[1];
+    assert.ok(mod, `${f} has dateModified`);
+    // The date sits under the h1 in the page hero (before <main>), so check the visible body.
+    const body = h.split('<body')[1] ?? '';
+    assert.match(body, new RegExp(`<time datetime="${mod}">`), `${f} visible <time> = ${mod}`);
+  }
+});
+
+test('SEO: footer links all guides on every page', () => {
+  for (const f of pages) {
+    const footer = read(f).split('<footer')[1] ?? '';
+    for (const g of GUIDES) assert.ok(footer.includes(`href="/${g}"`), `${f} footer -> ${g}`);
+  }
+});
