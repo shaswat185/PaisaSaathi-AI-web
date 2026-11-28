@@ -27,6 +27,8 @@ export const SITE = {
   origin: 'https://www.paisasaathi.co.in',
   email: 'shaswat185dubey@gmail.com',
   playUrl: 'https://play.google.com/store/apps/details?id=com.paisesaathi.ai',
+  instagram: 'https://www.instagram.com/paisasaathiai/',
+  facebook: 'https://www.facebook.com/profile.php?id=61597206832924',
 };
 
 const NAV = [
@@ -126,6 +128,8 @@ function footerHTML() {
           <h2 class="footer-title">Get in touch</h2>
           <a href="/support.html">Support &amp; contact</a>
           <a href="mailto:${SITE.email}">${SITE.email}</a>
+          <a href="${SITE.instagram}" target="_blank" rel="noopener me">Instagram</a>
+          <a href="${SITE.facebook}" target="_blank" rel="noopener me">Facebook</a>
         </div>
       </div>
       <div class="footer-bottom">

@@ -174,3 +174,42 @@ test('SEO: footer links all guides on every page', () => {
     for (const g of GUIDES) assert.ok(footer.includes(`href="/${g}"`), `${f} footer -> ${g}`);
   }
 });
+
+test('short /app link redirects to the Play Store (for Instagram bio)', () => {
+  const v = JSON.parse(fs.readFileSync(path.join(ROOT, 'vercel.json'), 'utf8'));
+  for (const src of ['/app', '/download']) {
+    const r = v.redirects.find((x) => x.source === src);
+    assert.ok(r, `${src} redirect exists`);
+    assert.ok(r.destination.startsWith(PLAY), `${src} -> Play Store`);
+    assert.match(r.destination, /utm_source%3Dinstagram|referrer=utm_source/, `${src} carries a referrer for Play Console stats`);
+  }
+});
+
+const INSTAGRAM = 'https://www.instagram.com/paisasaathiai/';
+const FACEBOOK = 'https://www.facebook.com/profile.php?id=61597206832924';
+
+test('SEO: footer on every page links the official Instagram and Facebook', () => {
+  for (const f of pages) {
+    const footer = read(f).split('<footer')[1] ?? '';
+    for (const url of [INSTAGRAM, FACEBOOK]) {
+      assert.ok(footer.includes(`href="${url}"`), `${f} footer -> ${url}`);
+    }
+    assert.match(footer, /href="https:\/\/www\.instagram\.com\/paisasaathiai\/"[^>]*rel="noopener me"/, `${f} instagram rel`);
+  }
+});
+
+test('SEO: Organization JSON-LD sameAs lists Instagram and Facebook (brand entity)', () => {
+  let seen = 0;
+  for (const f of pages) {
+    for (const m of read(f).matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)) {
+      const d = JSON.parse(m[1]);
+      for (const node of d['@graph'] ?? [d]) {
+        if (node['@type'] !== 'Organization') continue;
+        seen++;
+        assert.ok(node.sameAs?.includes(INSTAGRAM), `${f} Organization sameAs Instagram`);
+        assert.ok(node.sameAs?.includes(FACEBOOK), `${f} Organization sameAs Facebook`);
+      }
+    }
+  }
+  assert.ok(seen > 0, 'at least one Organization node');
+});
